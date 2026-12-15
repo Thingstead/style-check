@@ -1,0 +1,22 @@
+name: Thingstead style check
+description: Run selected formatting and lint checks with the project's installed tools
+author: Thingstead
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  checks:
+    description: Space-separated check names, for example "ruff-format ruff"
+    required: true
+  working-directory:
+    description: Project directory relative to the checkout
+    default: .
+runs:
+  using: composite
+  steps:
+    - name: Run style checks
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CHECKS: ${{ inputs.checks }}
+      run: python3 "$GITHUB_ACTION_PATH/check.py" "$CHECKS"
