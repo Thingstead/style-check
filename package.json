@@ -1,6 +1,6 @@
 {
   "name": "@thingstead/style-check",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "repository": "github:Thingstead/style-check",
   "scripts": {
