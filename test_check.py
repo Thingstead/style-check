@@ -29,7 +29,7 @@ class CheckTests(unittest.TestCase):
 
     def test_gofmt_output_means_failure(self):
         with (
-            patch("subprocess.check_output", return_value="a b.go\0"),
+            patch("subprocess.check_output", return_value=b"a b.go\0"),
             patch(
                 "subprocess.run",
                 return_value=subprocess.CompletedProcess([], 0, "a b.go\n"),
@@ -39,5 +39,5 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(run.call_args.args[0], ["gofmt", "-l", "./a b.go"])
 
     def test_no_matching_files_fails(self):
-        with patch("subprocess.check_output", return_value=""):
+        with patch("subprocess.check_output", return_value=b""):
             self.assertFalse(check.run_check("shellcheck"))

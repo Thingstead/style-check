@@ -8,6 +8,8 @@ From the Thingstead workspace, try the Python template after its usual uv sync.
 
 ```sh
 cd template-mcp-python
+python3 ../style-check/check.py
+python3 ../style-check/check.py --base origin/main
 python3 ../style-check/check.py ruff-format ruff actionlint
 ```
 
@@ -28,6 +30,38 @@ execute code. Pin the action to a reviewed release commit SHA for production.
 For an advisory pilot, add `continue-on-error: true` to the step.
 Keep existing required checks until the replacement has equivalent coverage.
 
+## Automatic detection and pull requests
+
+Omit `checks` or use `auto` to infer tools from tracked files. In the selected
+directory, package dependencies and configuration select ESLint and Prettier,
+Ruff configuration or a Ruff reference in pyproject.toml selects both Python
+checks, and go.mod and Cargo.toml select their respective formatters.
+Workflow files select actionlint. Shell files select both shell tools.
+A .tofu file or .opentofu-version selects OpenTofu, otherwise .tf files
+select Terraform. For repositories that use OpenTofu with only .tf files,
+set `checks: tofu`. Explicit check names replace detection. A project with
+no detected checks fails so a setup mistake is visible.
+
+For a pull request, fetch history and pass the base commit. The example
+assumes Go is installed on the runner.
+
+```yaml
+- uses: actions/checkout@v6
+  with:
+    fetch-depth: 0
+- uses: Thingstead/style-check@v1.0.0
+  with:
+    checks: gofmt
+    base: ${{ github.event.pull_request.base.sha }}
+```
+
+The optional `base` input (CLI `--base`) compares the working tree with the
+merge base of HEAD and that revision. Missing history fails the run. New
+files must be staged. Deleted files are skipped. Changes to recognized
+configuration or lockfiles trigger full checks in the selected directory.
+Rust changes run cargo fmt across the workspace. Omit the base on main for
+full coverage. Each step writes a per-check table to the GitHub job summary.
+
 ## Supported checks
 
 | Checks | Scope and prerequisites |
@@ -45,7 +79,7 @@ to include them. Other tools use their own discovery and ignore rules.
 An unknown check, missing binary, empty tracked selection or violation fails the run.
 The runner never requests fixes. Run project fix commands separately.
 
-Run `python3 -m unittest -v` here to test the runner. The smoke workflow exercises
+With Git and gofmt installed, run `python3 -m unittest -v` here to test the runner. The smoke workflow exercises
 the composite step with a small Go fixture.
 
 ## Releases

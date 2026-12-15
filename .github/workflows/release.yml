@@ -19,11 +19,12 @@ jobs:
         run: |
           mkdir fixture
           printf 'package example\n' > fixture/main.go
-          git add fixture/main.go
+          printf 'module example\n' > fixture/go.mod
+          git add fixture/main.go fixture/go.mod
       - uses: ./
         with:
           working-directory: fixture
-          checks: gofmt
+          base: HEAD
       - name: Verify that violations fail without changing source
         run: |
           printf 'package   example\n' > fixture/main.go

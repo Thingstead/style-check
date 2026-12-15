@@ -7,7 +7,10 @@ branding:
 inputs:
   checks:
     description: Space-separated check names, for example "ruff-format ruff"
-    required: true
+    default: auto
+  base:
+    description: Optional Git revision for changed-file checks (requires fetched history)
+    default: ''
   working-directory:
     description: Project directory relative to the checkout
     default: .
@@ -18,5 +21,6 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
+        BASE: ${{ inputs.base }}
         CHECKS: ${{ inputs.checks }}
-      run: python3 "$GITHUB_ACTION_PATH/check.py" "$CHECKS"
+      run: python3 "$GITHUB_ACTION_PATH/check.py" --base="$BASE" -- "$CHECKS"
